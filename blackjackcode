@@ -3,6 +3,7 @@ import random
 print("Welcome to BlackJack!")
 
 def play_blackjack(current_money):
+  
 
 # Deck Logic
   def deal_card():
@@ -57,10 +58,10 @@ def play_blackjack(current_money):
     print("Push")
   elif user_score == 21:
     game_is_over = True
-    current_money += bet_amount*1.5
+    current_money += bet_amount * 1.5
     print(f"Your final hand: {user_cards}, final_score: {user_score}")
     print(f"Dealer's final hand: {computer_cards}, final_score: {computer_score}")
-    print(f"You have BlackJack! You win ${bet_amount*1.5}!")
+    print(f"You have BlackJack! You win ${bet_amount * 1.5}!")
   elif computer_score == 21:
     game_is_over = True
     current_money -= bet_amount
@@ -72,7 +73,10 @@ def play_blackjack(current_money):
 
 # User Choice Logic
   while not game_is_over:
-    user_should_deal = input("Type 'y' to get another card, type 'n' to pass: ")
+    if len(user_cards) == 2 and current_money >= 2 * bet_amount:
+      user_should_deal = input("Type 'y' to hit, 'n' to stand, or 'd' to double: ")
+    else:
+      user_should_deal = input("Type 'y' to hit, type 'n' to pass: ")
     if user_should_deal == "y":
       user_cards.append(deal_card())
       user_score = calculate_score(user_cards)
@@ -89,6 +93,18 @@ def play_blackjack(current_money):
     elif user_should_deal == "n":
       print(f"Your final hand: {user_cards}, final_score: {user_score}")
       break
+    elif user_should_deal == "d":
+      if len(user_cards) == 2 and current_money >= 2 * bet_amount:
+        print(f"Doubled, bet amount: ${2 * bet_amount}")
+        bet_amount *= 2
+        user_cards.append(deal_card())
+        user_score = calculate_score(user_cards)
+        print(f"Your final hand: {user_cards}, final_score: {user_score}")
+        if user_score > 21:
+          current_money -= bet_amount
+          print(f"You went over. You lose ${bet_amount}")
+          game_is_over = True
+        break
     else:
       print("Invalid input. Please enter 'y' or 'n'.")
 
@@ -121,10 +137,10 @@ def play_blackjack(current_money):
       print(f"You lose ${bet_amount}.")
   return(current_money)
 
-#Starting Money
+# Starting Money
 bankroll = 1000
  
-#Updates bankroll with previous round results and lets you play again 
+# Updates bankroll with previous round results and lets you play again 
 while bankroll > 0:
     bankroll = play_blackjack(bankroll)
     
@@ -133,6 +149,6 @@ while bankroll > 0:
         break
         
     play_again = input(f"You have ${bankroll}. Play again? (y/n): ")
-    if play_again.lower() != "y":
+    if play_again == "n":
         print(f"You walked away with ${bankroll}.")
         break
